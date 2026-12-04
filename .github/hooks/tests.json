@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "hooks": {
+    "postToolUse": [
+      {
+        "type": "command",
+        "bash": "pytest tests/unit -q",
+        "powershell": "pytest tests/unit -q",
+        "cwd": ".",
+        "timeoutSec": 120
+      }
+    ]
+  }
+}

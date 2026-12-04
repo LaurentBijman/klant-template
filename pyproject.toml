@@ -1,0 +1,13 @@
+[project]
+name = "klant-template"
+version = "0.1.0"
+description = "Template voor klantrepo's: AGENTS.md, Copilot-agents, skills en tests"
+requires-python = ">=3.12"
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
