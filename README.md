@@ -11,6 +11,29 @@ en werkt daarin met GitHub Copilot: custom agents, skills en de coding agent.
 
 De stappen voor deelnemers staan in [OEFENING.md](OEFENING.md).
 
+## Wat heb je nodig
+
+- **Python 3.12 of nieuwer.** Op macOS is de standaard `python3` vaak 3.9; installeer 3.12 met `brew install python@3.12` of `uv python install 3.12`.
+- **[GitHub CLI](https://cli.github.com/)**, ingelogd met `gh auth login`.
+- **GitHub Copilot** in VS Code, voor de custom agents en skills in `.github/`.
+- **Copilot coding agent**, voor stap 7 van de oefening (issue toewijzen aan Copilot). Dat vraagt een Copilot-abonnement waarin de coding agent zit. In een organisatie moet een beheerder hem ook aanzetten.
+
+## Snel proberen
+
+Zonder iets in te vullen kun je de repo klonen en de tests draaien:
+
+```bash
+gh repo clone LaurentBijman/klant-template
+cd klant-template
+python3.12 -m venv .venv
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
+python -m pip install pytest
+pytest tests/unit tests/integration   # verwacht: 1 passed, 2 skipped
+```
+
+Open de map daarna in VS Code en kies in Copilot Chat de agent `data-engineer` om te zien hoe een ingevulde agent werkt.
+Wil je de hele oefening doen, maak dan een eigen kopie zoals in [OEFENING.md](OEFENING.md) staat, en werk niet in deze template zelf.
+
 ## Inhoud
 
 ```
@@ -18,6 +41,7 @@ klant-template/
 ├── AGENTS.md                         klantcontext: bronnen, omgevingen, testen, regels (de enige klantlaag)
 ├── OEFENING.md                       stappenplan voor deelnemers
 ├── README.md                         dit bestand
+├── .gitignore                        houdt .venv, caches en .env buiten git
 ├── pyproject.toml                    projectnaam, Python >=3.12, pytest als dev-dependency en pytest-config
 ├── .github/
 │   ├── agents/
@@ -42,22 +66,29 @@ klant-template/
 
 ## Testen
 
+Met de virtualenv uit [Snel proberen](#snel-proberen) actief:
+
 ```bash
-python -m pip install pytest
 pytest tests/unit tests/integration
 ```
 
-## Als template-repository instellen
+## Template-repository
 
-1. Push deze repo naar `onze-org/klant-template`.
-2. Ga naar **Settings → General** en zet **Template repository** aan.
-3. Deelnemers maken een kopie met:
-   `gh repo create onze-org/<klant> --template onze-org/klant-template --private --clone`
+Deze repo staat op [LaurentBijman/klant-template](https://github.com/LaurentBijman/klant-template) en is als
+**Template repository** ingesteld (**Settings → General**). Deelnemers maken een kopie met:
 
-## Ruleset van de organisatie (staat in GitHub, niet in bestanden)
+```bash
+gh repo create <account-of-org>/<klant> --template LaurentBijman/klant-template --private --clone
+```
 
-Deze regels stel je in onder **Organization settings → Rules → Rulesets** en ze gelden voor de `main`-branch
-van alle klantrepo's. Ze worden niet gekopieerd met de template.
+Labels zoals `type:feature` uit de issue-template worden niet meegekopieerd. Maak ze in je kopie aan met
+`gh label create type:feature`, anders laat GitHub het label weg.
+
+## Rulesets (staan in GitHub, niet in bestanden)
+
+Deze regels gelden voor de `main`-branch van de klantrepo's en worden niet gekopieerd met de template.
+Staan de klantrepo's in een organisatie, stel ze dan één keer in onder **Organization settings → Rules → Rulesets**.
+Staat je kopie op je eigen account, stel ze dan per repo in onder **Settings → Rules → Rulesets**.
 
 - **Required status check `tests`**: de job uit `.github/workflows/tests.yml` moet groen zijn voor een merge.
 - **Review door een tweede collega op PR's van agents**: een PR die een agent heeft gemaakt, merget pas na goedkeuring door een andere collega dan degene die de agent aanstuurde.

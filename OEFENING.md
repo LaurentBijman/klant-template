@@ -2,9 +2,13 @@
 
 Je maakt van deze template een repo voor je eigen klant en rol, en laat GitHub Copilot er een echte taak in uitvoeren.
 
-1. Kopieer de repo:
+1. Kopieer de repo naar je eigen account of jullie organisatie, en draai de tests (zie "Wat heb je nodig" in de README):
    ```bash
-   gh repo create onze-org/<klant> --template onze-org/klant-template --private --clone
+   gh repo create <account-of-org>/<klant> --template LaurentBijman/klant-template --private --clone
+   cd <klant>
+   python3.12 -m venv .venv && source .venv/bin/activate
+   python -m pip install pytest
+   pytest tests/unit tests/integration
    ```
 2. Vul AGENTS.md in: klant, bronnen, omgevingen.
 3. Kies je rol-agent in `.github/agents/`, of hernoem en vul `jouw-rol.agent.md` in.
