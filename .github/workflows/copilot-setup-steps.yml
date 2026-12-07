@@ -1,0 +1,24 @@
+# Bereidt de omgeving van de Copilot coding agent voor, voordat die aan een issue begint.
+# Zonder deze stappen heeft de agent geen uv, en faalt de hook in .github/hooks/tests.json.
+# De job moet precies "copilot-setup-steps" heten, anders vindt Copilot hem niet.
+name: Copilot Setup Steps
+
+on:
+  workflow_dispatch:
+  push:
+    paths: [.github/workflows/copilot-setup-steps.yml]
+  pull_request:
+    paths: [.github/workflows/copilot-setup-steps.yml]
+
+jobs:
+  copilot-setup-steps:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v10.4.2
+
+      - name: Installeer dependencies
+        run: uv sync --locked

@@ -4,8 +4,8 @@
     "postToolUse": [
       {
         "type": "command",
-        "bash": "pytest tests/unit -q",
-        "powershell": "pytest tests/unit -q",
+        "bash": "uv run pytest tests/unit -q",
+        "powershell": "uv run pytest tests/unit -q",
         "cwd": ".",
         "timeoutSec": 120
       }

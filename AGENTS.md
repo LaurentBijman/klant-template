@@ -38,8 +38,8 @@ Eén regel per bron: `- <bron> (<type>), <rechten/frequentie>`
 Klaar = unit en integratie groen.
 
 ```bash
-pytest tests/unit
-pytest tests/integration
+uv run pytest tests/unit
+uv run pytest tests/integration
 ```
 
 - TODO(vul in): extra testafspraken van deze klant (of haal deze regel weg)

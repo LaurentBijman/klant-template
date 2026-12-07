@@ -6,14 +6,16 @@ en werkt daarin met GitHub Copilot: custom agents, skills en de coding agent.
 - Alles wat klantspecifiek is, staat alleen in `AGENTS.md`.
 - `.github/agents/` en `.github/skills/` bevatten geen klantnamen, zodat ze later naar een gedeelde bibliotheek kunnen.
 - Elke plek die je moet invullen, is gemarkeerd met `TODO(vul in): <wat>`. Je vindt ze met `grep -rn "TODO(vul in)" .`
-- Python 3.12, alleen de standaardbibliotheek. pytest is de enige dev-dependency.
-- Het werkt meteen: `pytest tests/unit tests/integration` slaagt op een verse clone. Placeholder-tests worden overgeslagen, ze falen niet.
+- Python 3.12 (vastgezet in `.python-version`), alleen de standaardbibliotheek. pytest is de enige dev-dependency.
+- [uv](https://docs.astral.sh/uv/) beheert Python, de virtualenv en de dependencies. Lokaal, in CI en voor de Copilot coding agent.
+- Het werkt meteen: `uv run pytest tests/unit tests/integration` slaagt op een verse clone. Placeholder-tests worden overgeslagen, ze falen niet.
 
 De stappen voor deelnemers staan in [OEFENING.md](OEFENING.md).
 
 ## Wat heb je nodig
 
-- **Python 3.12 of nieuwer.** Op macOS is de standaard `python3` vaak 3.9; installeer 3.12 met `brew install python@3.12` of `uv python install 3.12`.
+- **[uv](https://docs.astral.sh/uv/getting-started/installation/).** Installeer met `brew install uv` (macOS) of `powershell -c "irm https://astral.sh/uv/install.ps1 | iex"` (Windows).
+  Python hoef je niet apart te installeren: uv haalt zelf de versie uit `.python-version` op. De standaard `python3` op macOS (vaak 3.9) maakt dus niet uit.
 - **[GitHub CLI](https://cli.github.com/)**, ingelogd met `gh auth login`.
 - **GitHub Copilot** in VS Code, voor de custom agents en skills in `.github/`.
 - **Copilot coding agent**, voor stap 7 van de oefening (issue toewijzen aan Copilot). Dat vraagt een Copilot-abonnement waarin de coding agent zit. In een organisatie moet een beheerder hem ook aanzetten.
@@ -25,11 +27,11 @@ Zonder iets in te vullen kun je de repo klonen en de tests draaien:
 ```bash
 gh repo clone LaurentBijman/klant-template
 cd klant-template
-python3.12 -m venv .venv
-source .venv/bin/activate          # Windows: .venv\Scripts\activate
-python -m pip install pytest
-pytest tests/unit tests/integration   # verwacht: 1 passed, 2 skipped
+uv sync                                      # maakt .venv met Python 3.12 en installeert pytest
+uv run pytest tests/unit tests/integration   # verwacht: 1 passed, 2 skipped
 ```
+
+`uv run` draait een commando in `.venv`, zonder dat je die eerst hoeft te activeren.
 
 Open de map daarna in VS Code en kies in Copilot Chat de agent `data-engineer` om te zien hoe een ingevulde agent werkt.
 Wil je de hele oefening doen, maak dan een eigen kopie zoals in [OEFENING.md](OEFENING.md) staat, en werk niet in deze template zelf.
@@ -42,7 +44,9 @@ klant-template/
 ├── OEFENING.md                       stappenplan voor deelnemers
 ├── README.md                         dit bestand
 ├── .gitignore                        houdt .venv, caches en .env buiten git
-├── pyproject.toml                    projectnaam, Python >=3.12, pytest als dev-dependency en pytest-config
+├── .python-version                   Python-versie (3.12) die uv gebruikt
+├── pyproject.toml                    projectnaam, Python >=3.12, pytest in de dev-groep en pytest-config
+├── uv.lock                           exacte versies van alle dependencies, door uv beheerd (niet met de hand aanpassen)
 ├── .github/
 │   ├── agents/
 │   │   ├── data-engineer.agent.md    ingevulde voorbeeld-agent
@@ -53,8 +57,10 @@ klant-template/
 │   │   │   └── template.py           sjabloon: laden(), valideren(), schrijven()
 │   │   └── jouw-taak/
 │   │       └── SKILL.md              skill voor jouw terugkerende taak, nog in te vullen
-│   ├── hooks/tests.json              Copilot-hook: draait pytest tests/unit -q na elke toolstap van de agent
-│   ├── workflows/tests.yml           CI: job "tests" op pull_request en push naar main
+│   ├── hooks/tests.json              Copilot-hook: draait uv run pytest tests/unit -q na elke toolstap van de agent
+│   ├── workflows/
+│   │   ├── tests.yml                 CI: job "tests" op pull_request en push naar main
+│   │   └── copilot-setup-steps.yml   installeert uv en dependencies voor de Copilot coding agent
 │   └── ISSUE_TEMPLATE/taak.md        issue-template met acceptatiecriteria en testgevallen
 ├── pipelines/
 │   ├── __init__.py                   maakt pipelines een package
@@ -66,11 +72,18 @@ klant-template/
 
 ## Testen
 
-Met de virtualenv uit [Snel proberen](#snel-proberen) actief:
+```bash
+uv run pytest tests/unit tests/integration
+```
+
+Een dependency toevoegen doe je met uv, niet met pip, zodat `pyproject.toml` en `uv.lock` samen bijgewerkt worden:
 
 ```bash
-pytest tests/unit tests/integration
+uv add <pakket>          # dependency van de pipelines zelf
+uv add --dev <pakket>    # alleen voor ontwikkelen en testen, zoals pytest
 ```
+
+Commit `pyproject.toml` en `uv.lock` altijd samen. CI draait `uv sync --locked` en faalt als die twee niet bij elkaar passen.
 
 ## Template-repository
 
@@ -94,11 +107,17 @@ Staat je kopie op je eigen account, stel ze dan per repo in onder **Settings →
 - **Review door een tweede collega op PR's van agents**: een PR die een agent heeft gemaakt, merget pas na goedkeuring door een andere collega dan degene die de agent aanstuurde.
 - **Dezelfde regels voor PR's van de Copilot cloud agent**: geen bypass voor de Copilot coding agent. Ook zijn PR's hebben de check `tests` en een review van een tweede collega nodig.
 
-## Controleren tegen de Copilot-docs
+## Copilot-hook
 
-`.github/hooks/tests.json` volgt het hooks-formaat zoals wij het kennen (`version: 1`, event `postToolUse`,
-`type: "command"` met `bash`/`powershell`, `cwd` en `timeoutSec`). Dit is niet geverifieerd: **controleren tegen de Copilot-docs**. Let vooral op:
+`.github/hooks/tests.json` draait `uv run pytest tests/unit -q` na elke toolstap van de Copilot-agent
+(event `postToolUse`, `type: "command"` met `bash`/`powershell`, `cwd` en `timeoutSec`). Getest in Copilot:
 
-- of `.github/hooks/*.json` de juiste plek is voor jouw Copilot-omgeving (coding agent, CLI, VS Code);
-- of `postToolUse` alleen na bewerkingen kan vuren. Zonder filter draait de hook na elke toolstap, niet alleen na een bewerking;
-- of de uitvoer van de hook terug naar de agent gaat, zodat die falende tests zelf kan oplossen. Zo niet, dan blijft de regel "Klaar = pytest groen" in de agent en skill het vangnet.
+- Copilot leest de hook uit `.github/hooks/*.json`.
+- De hook draait na elke toolstap van de agent.
+- De uitvoer van de hook gaat terug naar de agent. Faalt een test, dan ziet de agent dat en lost hij het zelf op.
+
+Houd de hook snel: hij draait na elke stap. Daarom staan alleen de unit-tests erin; de integratietests draaien in CI.
+De regel "Klaar = unit en integratie groen" in `AGENTS.md` blijft gelden.
+
+De hook gebruikt `uv run`, dus uv moet beschikbaar zijn waar de agent draait. Lokaal installeer je uv zelf (zie
+[Wat heb je nodig](#wat-heb-je-nodig)). Voor de Copilot coding agent in de cloud doet `.github/workflows/copilot-setup-steps.yml` dat.
