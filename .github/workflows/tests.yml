@@ -13,7 +13,7 @@ jobs:
       - uses: actions/checkout@v4
 
       # Installeert uv. uv haalt zelf de Python-versie uit .python-version op.
-      - uses: astral-sh/setup-uv@v10
+      - uses: astral-sh/setup-uv@v10.4.2
 
       # --locked: faalt als uv.lock niet meer bij pyproject.toml past.
       - name: Installeer dependencies
