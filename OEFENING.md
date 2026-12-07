@@ -6,9 +6,8 @@ Je maakt van deze template een repo voor je eigen klant en rol, en laat GitHub C
    ```bash
    gh repo create <account-of-org>/<klant> --template LaurentBijman/klant-template --private --clone
    cd <klant>
-   python3.12 -m venv .venv && source .venv/bin/activate
-   python -m pip install pytest
-   pytest tests/unit tests/integration
+   uv sync
+   uv run pytest tests/unit tests/integration
    ```
 2. Vul AGENTS.md in: klant, bronnen, omgevingen.
 3. Kies je rol-agent in `.github/agents/`, of hernoem en vul `jouw-rol.agent.md` in.
